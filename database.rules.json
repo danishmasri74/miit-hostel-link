@@ -1,0 +1,28 @@
+{
+  "rules": {
+    "room": {
+      ".read": true,
+      ".write": true,
+      "online": { ".validate": "newData.isBoolean()" },
+      "failNext": { ".validate": "newData.isBoolean()" },
+      "src": { ".validate": "newData.val() === 'sim' || newData.val() === 'device'" },
+      "gpsBy": { ".validate": "newData.isString() && newData.val().length <= 20" },
+      "speed": { ".validate": "newData.isNumber() && newData.val() > 0 && newData.val() <= 20" },
+      "balance": { ".validate": "newData.isNumber() && newData.val() >= 0" },
+      "taxi": { ".validate": "newData.child('lat').isNumber() && newData.child('lon').isNumber()" },
+      "pax": { ".validate": "newData.child('lat').isNumber() && newData.child('lon').isNumber()" },
+      "trip": {
+        ".validate": "newData.child('id').isString() && newData.child('fare').isNumber() && newData.child('seats').isNumber() && newData.child('seats').val() >= 1 && newData.child('seats').val() <= 4 && newData.child('stage').isString()"
+      },
+      "motion": { ".validate": "newData.child('path').isString() && newData.child('path').val().length < 60000" },
+      "ledger": {
+        "$n": {
+          ".validate": "newData.child('amount').isNumber() && newData.child('method').isString() && newData.child('method').val().length <= 40"
+        }
+      },
+      "tariff": { ".validate": "newData.hasChildren(['base', 'perKm', 'min'])" },
+      "stops": { "$n": { ".validate": "newData.child('short').isString() && newData.child('short').val().length <= 40" } },
+      "$other": { ".validate": false }
+    }
+  }
+}

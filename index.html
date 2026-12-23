@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <title>MIIT Hostel Link</title>
+    <meta name="theme-color" content="#006341" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl.min.css"
+    />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap"
+    />
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body data-tab="passenger">
+    <header>
+      <h1>MIIT Hostel Link</h1>
+      <p id="live" role="status"></p>
+      <nav role="tablist" id="tabs">
+        <button role="tab" data-tab="passenger" id="tPassenger">Passenger</button>
+        <button role="tab" data-tab="driver" id="tDriver">Driver</button>
+        <button role="tab" data-tab="fares" id="tFares">Fares and stops</button>
+      </nav>
+    </header>
+    <main>
+      <section class="view" id="vPassenger" aria-label="Passenger">
+        <div class="map">
+          <div id="pMap" role="region" aria-label="Passenger map"></div>
+          <button id="btnLoc">Use my GPS</button>
+          <p id="locMsg" role="status" hidden></p>
+        </div>
+        <div class="panel" id="pPanel">
+          <div id="sBook">
+            <div class="route">
+              <i class="a"></i
+              ><label
+                ><span>Pickup</span
+                ><select id="pFrom"></select
+              ></label>
+              <i class="b"></i
+              ><label
+                ><span>Drop-off</span
+                ><select id="pTo"></select
+              ></label>
+              <button id="pSwap" aria-label="Swap pickup and drop-off">
+                <svg
+                  width="22"
+                  height="22"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.6"
+                >
+                  <path d="M8 20V5M3.5 9.5 8 5l4.500 4.500M16 4v15M11.500 14.500 16 19l4.500-4.500" />
+                </svg>
+              </button>
+            </div>
+            <p class="err" id="pErr" role="alert"></p>
+            <fieldset class="seatpick">
+              <legend><b id="seatN">1</b> <span id="seatW">seat</span></legend>
+              <div class="seats" id="seatPick"></div>
+            </fieldset>
+            <div class="buy">
+              <div>
+                <div class="big" id="pFare"></div>
+                <div class="sub" id="pFareNote"></div>
+              </div>
+              <button class="btn go" id="pBook">Request taxi</button>
+            </div>
+          </div>
+          <div id="sTrip" hidden>
+            <p class="big" id="pHead" role="status"></p>
+            <p class="sub" id="pMsg"></p>
+          </div>
+          <div id="sPay" hidden>
+            <div class="pay-by" role="tablist" aria-label="Pay with">
+              <button role="tab" id="tabCard" aria-selected="true">Touch 'n Go card</button
+              ><button role="tab" id="tabWallet" aria-selected="false">E-wallet</button>
+            </div>
+            <div id="payCard">
+              <button class="reader" id="btnTap">
+                <span><b class="fareDue"></b><span id="vText" role="status">Tap card</span></span
+                ><svg
+                  viewBox="0 0 76 76"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="5"
+                  stroke-linecap="round"
+                  id="vIcon"
+                ></svg>
+              </button>
+              <p class="bal"><span class="sub">Card balance</span><b id="cardBal"></b></p>
+              <div id="reload" hidden>
+                <span>Reload</span><button class="btn" data-amt="10">RM10</button
+                ><button class="btn" data-amt="20">RM20</button
+                ><button class="btn" data-amt="50">RM50</button>
+              </div>
+            </div>
+            <div id="payWallet" hidden>
+              <div class="wal">
+                <canvas
+                  id="qr"
+                  width="264"
+                  height="264"
+                  role="img"
+                  aria-label="Demo payment QR code"
+                ></canvas>
+                <div>
+                  <p class="big fareDue"></p>
+                  <label class="sub">Pay with<select id="walletSel"></select></label>
+                </div>
+              </div>
+              <button class="btn go" id="btnWallet">Approve in wallet</button>
+              <p id="wText" role="status"></p>
+            </div>
+          </div>
+          <dl id="receipt" hidden>
+            <dt>Receipt</dt>
+            <dd id="stId"></dd>
+            <dt>Trip</dt>
+            <dd id="stRoute"></dd>
+            <dt>Seats</dt>
+            <dd id="stSeats"></dd>
+            <dt>Paid by</dt>
+            <dd id="stMethod"></dd>
+            <dt>Time</dt>
+            <dd id="stTime"></dd>
+            <dt>Total</dt>
+            <dd><b id="stTotal"></b></dd>
+          </dl>
+          <button class="link" id="pCancel" hidden>Cancel trip</button>
+          <div class="acts" id="pNewRow" hidden>
+            <button class="btn go" id="pNew">Book another trip</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="view" id="vDriver" aria-label="Driver">
+        <div class="map"><div id="dMap" role="region" aria-label="Driver map"></div></div>
+        <div class="panel" id="dPanel">
+          <div id="job">
+            <div class="jobtop">
+              <label class="sw"
+                ><input type="checkbox" role="switch" id="dOnline" /><span id="onTxt">Offline</span></label
+              >
+              <div class="load" id="seatRow" role="img"></div>
+            </div>
+            <p class="big" id="dHead" role="status"></p>
+            <p class="sub" id="dStatus"></p>
+            <div class="acts" id="onActs"><button class="btn" id="btnOnline">Go online</button></div>
+            <div class="acts" id="reqActs">
+              <button class="btn" id="btnDecline">Decline</button
+              ><button class="btn" id="btnAccept">Accept</button>
+            </div>
+            <div class="acts" id="gpsActs">
+              <button class="btn" id="btnArrived">Arrived at pickup</button
+              ><button class="btn" id="btnStart">Start trip</button
+              ><button class="btn" id="btnComplete">Complete trip</button>
+            </div>
+          </div>
+          <div class="slip">
+            <h3>Takings</h3>
+            <dl>
+              <dt>Touch 'n Go card</dt>
+              <dd id="sumCard"></dd>
+              <dt>E-wallet</dt>
+              <dd id="sumWallet"></dd>
+              <div class="tot"><span id="sumTrips"></span><span id="sumTotal"></span></div>
+            </dl>
+            <ul class="trips" id="ledgerBody"></ul>
+          </div>
+          <details id="testCard">
+            <summary>Test controls</summary>
+            <div class="set">
+              <label class="chk"><input type="checkbox" id="failNext" /> Make the next payment fail</label>
+              <div class="two">
+                <label
+                  >Position<select id="dSrc">
+                    <option value="sim">Simulated drive</option>
+                    <option value="device">Device GPS</option>
+                  </select></label
+                >
+                <label
+                  >Drive speed<select id="dSpeed">
+                    <option value="1">1x (30 km/h)</option>
+                    <option value="4">4x</option>
+                    <option value="8" selected>8x</option>
+                    <option value="20">20x</option>
+                  </select></label
+                >
+              </div>
+              <p class="sub" id="dGpsMsg" role="status" hidden></p>
+              <button class="btn" id="btnReset">Reset demo</button>
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <section class="view" id="vFares" aria-label="Fares and stops">
+        <div class="sheet">
+          <h2 class="big">Fare per seat</h2>
+          <p class="sub">Same price in both directions.</p>
+          <table class="chart" id="matrix"></table>
+          <h3 style="margin-top: 26px">How it is worked out</h3>
+          <p class="rule">
+            RM
+            <input
+              type="number"
+              id="tBase"
+              aria-label="Base fare"
+              min="0"
+              step="0.1"
+              value="1.50"
+              inputmode="decimal"
+            />
+            plus RM
+            <input
+              type="number"
+              id="tKm"
+              aria-label="Rate per km"
+              min="0"
+              step="0.1"
+              value="0.80"
+              inputmode="decimal"
+            />
+            per km, at least RM
+            <input
+              type="number"
+              id="tMin"
+              aria-label="Minimum fare"
+              min="0"
+              step="0.1"
+              value="2.00"
+              inputmode="decimal"
+            />
+          </p>
+          <p class="sub">Example tariff, rounded to 5 sen. Distance is the average of the two road routes.</p>
+          <details>
+            <summary>Stop coordinates</summary>
+            <div id="stopEd"></div>
+          </details>
+        </div>
+      </section>
+    </main>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl.min.js"></script>
+    <script src="https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.0.22/leaflet-maplibre-gl.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+    <script src="js/config.js"></script>
+    <script src="js/sync.js"></script>
+    <script src="js/fares.js"></script>
+    <script src="js/map.js"></script>
+    <script src="js/trip.js"></script>
+    <script src="js/payment.js"></script>
+    <script src="js/gps.js"></script>
+    <script src="js/ledger.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/main.js"></script>
+  </body>
+</html>
